@@ -1,11 +1,7 @@
-"""Renders assets/hero.webp: the photograph and bio, Hedwig carrying the photograph towards you until it
-fills the picture, Hogwarts lighting up, and the express, whose smoke clears to show the bio again.
-Also assets/hero-mobile.webp, a tall version for phones. Needs Pillow, numpy and ffmpeg.
-The name, tagline and bio come from profile.json: **gold** for highlights, *italic* for a whole line.
+"""Renders the Hogwarts Express animation in assets/hero.webp and hero-mobile.webp. Needs Pillow and numpy.
 Run: python scripts/story.py            (both)
-     python scripts/story.py mobile     (one: desktop or mobile)
-     python scripts/story.py mobile DIR (a quick look: a few frames saved in DIR)"""
-import json, re, subprocess, sys, tempfile
+     python scripts/story.py mobile     (mobile only)"""
+import json, re, sys, tempfile
 from functools import lru_cache
 from html import escape
 from multiprocessing import Pool
@@ -213,20 +209,16 @@ def render(job):
 def jobs(folder, layout):
     """Every picture with the frame numbers it fills."""
     out, n = [], 0
-    for kind, f, times in ([("card", 0, READ)] + [("owl", f, 1) for f in range(SWOOP + CARRY)] + [("fade", f, 1) for f in range(FADE)]
-                           + [("castle", f, 1) for f in range(CASTLE - 1)] + [("castle", CASTLE - 1, HOLD + 1)] + [("train", f, 1) for f in range(TRAIN)]
-                           + [("clear", f, 1) for f in range(CLEAR)]):
+    for kind, f, times in [("train", f, 1) for f in range(TRAIN)]:
         out.append((kind, f, list(range(n, n + times)), folder, layout))
         n += times
     return out
 
 
 def encode(folder, out):
-    """Animated WebP: looks the same as a GIF at well under half the size."""
-    a = READ + SWOOP + CARRY + FADE; b = a + CASTLE + HOLD + TRAIN        # the quick part runs from a to b
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", "100", "-i", f"{folder}/%04d.png",      # 100: times are in hundredths
-        "-vf", f"setpts=N*{FRAME}-{FRAME - QUICK}*clip(N-{a}\\,0\\,{b - a})", "-fps_mode", "passthrough",
-        "-c:v", "libwebp_anim", "-quality", "50", "-compression_level", "4", "-loop", "0", str(out)], check=True)
+    """Encode the train frames as a looping animated WebP."""
+    frames = [Image.open(f"{folder}/{f:04}.png").convert("RGB") for f in range(TRAIN)]
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=QUICK * 10, loop=0, quality=50, method=4)
 
 
 def build(layout):
@@ -237,10 +229,8 @@ def build(layout):
 
 
 def describe():
-    """Keep the header's description in README.md (for screen readers) in step with profile.json."""
-    words = " ".join(P["bio"]).replace("*", "")
-    alt = escape(f"{P['first_name']} {P['last_name']}. {P['tagline']}. {words} Beside the words is a photograph of Hermione. Hedwig flies off with it, "
-                 "Hogwarts lights up and the Hogwarts Express passes, all drawn in ASCII.")
+    """Keep the animation alt text in README.md in sync with the train-only clip."""
+    alt = escape("The Hogwarts Express passes through a smoky night scene, drawn in ASCII.")
     readme = ROOT / "README.md"
     old = readme.read_text(encoding="utf-8")
     new = re.sub(r'(<img src="assets/hero\.webp"[^>]*? alt=")[^"]*"', lambda m: m[1] + alt + '"', old)
@@ -252,7 +242,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if len(args) == 2:
         with Pool(4) as pool:
-            pool.map(render, [(k, f, i[:1], d, l) for k, f, i, d, l in jobs(args[1], args[0]) if (k, f) in (("castle", 14), ("castle", 41), ("train", 20), ("train", 35), ("clear", 4), ("card", 0), ("owl", 5), ("owl", 9), ("owl", 14), ("owl", 19), ("fade", 3))])
+            pool.map(render, [(k, f, i[:1], d, l) for k, f, i, d, l in jobs(args[1], args[0]) if (k, f) in (("train", 20), ("train", 35))])
     else:
         for layout in args or SIZE:
             build(layout)

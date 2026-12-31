@@ -1,6 +1,6 @@
-import numpy as np, math, random
+import numpy as np, math, random, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-FP="/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+FP="/System/Library/Fonts/Menlo.ttc" if sys.platform == "darwin" else "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
 CH=" .,:;'`-_=+*/\\|()[]{}<>^~!?ilcvxoszaeunXYUJCLQ0OZmwqpdbkhaoMW#%&8B@$"
 def asciify(im,cw,ch,bg=(14,20,38),under=.22,gain=1.5,detail=.55,floor=10,norm=None):
     """im: RGB image whose size is a multiple of (cw,ch); picks best-fitting glyph for each cell"""

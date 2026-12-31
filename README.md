@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(max-width: 600px)" srcset="assets/hero-mobile.webp">
-    <img src="assets/hero.webp" width="100%" alt="Soumya Gupta. Developer · AI Explorer · Builder. I’m currently exploring the magical realms of AI, Machine Learning and Full-Stack Development. I love building innovative solutions that turn ideas into impact. Always learning, always coding! Beside the words is a photograph of Hermione. Hedwig flies off with it, Hogwarts lights up and the Hogwarts Express passes, all drawn in ASCII.">
+    <img src="assets/hero.webp" width="100%" alt="The Hogwarts Express passes through a smoky night scene, drawn in ASCII.">
   </picture>
 </p>
 
